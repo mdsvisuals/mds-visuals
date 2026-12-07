@@ -1,0 +1,13 @@
+// EDIT THESE SETTINGS BEFORE PUBLISHING.
+const config = {email: '', instagram: '', facebook: ''}; // Use a business email and full social profile URLs.
+const menu = document.querySelector('#menu');
+const nav = document.querySelector('#nav');
+menu.addEventListener('click',()=>{const open=nav.classList.toggle('open');menu.setAttribute('aria-expanded',String(open));});
+nav.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{nav.classList.remove('open');menu.setAttribute('aria-expanded','false');}));
+document.querySelectorAll('[data-filter]').forEach(button=>button.addEventListener('click',()=>{document.querySelectorAll('[data-filter]').forEach(b=>{b.classList.toggle('active',b===button);b.setAttribute('aria-pressed',String(b===button));});document.querySelectorAll('[data-category]').forEach(card=>card.hidden=button.dataset.filter!=='all'&&card.dataset.category!==button.dataset.filter);}));
+document.querySelectorAll('[data-image]').forEach(el=>{const img=new Image();img.onload=()=>{el.style.backgroundImage=`url('${el.dataset.image}')`;el.classList.add('loaded');};img.src=el.dataset.image;});
+const heroImage=new Image();heroImage.onload=()=>{document.querySelector('.hero').classList.add('has-photo');document.querySelector('.hero').style.backgroundImage="linear-gradient(90deg,#101112e8,#10111255),url('images/hero.jpg')";};heroImage.src='images/hero.jpg';
+document.querySelectorAll('.choose').forEach(a=>a.addEventListener('click',()=>document.querySelector('#service').value=a.dataset.service));
+for(const [label,url] of [['Instagram',config.instagram],['Facebook',config.facebook]]){if(url&&/^https:\/\//.test(url)){const a=document.createElement('a');a.href=url;a.textContent=label+' ↗';a.target='_blank';a.rel='noopener noreferrer';document.querySelector('#socials').append(a);}}
+document.querySelector('#year').textContent=new Date().getFullYear();
+document.querySelector('#booking-form').addEventListener('submit',event=>{event.preventDefault();const data=new FormData(event.currentTarget);const status=document.querySelector('#status');if(!config.email){status.textContent='Booking inquiries are not configured yet. Please check back once a business email is added.';return;}const subject='MDS Visuals inquiry — '+data.get('service');const body=`Name: ${data.get('name')}\nEmail: ${data.get('email')}\nService: ${data.get('service')}\nPreferred date: ${data.get('date')||'Flexible'}\n\n${data.get('message')}`;window.location.href=`mailto:${config.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;status.textContent='An email draft has been requested. Review and send it in your email app to complete your inquiry.';});
