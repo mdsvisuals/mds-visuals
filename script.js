@@ -2,8 +2,13 @@
 const config = {email: '', instagram: '', facebook: ''}; // Use a business email and full social profile URLs.
 const menu = document.querySelector('#menu');
 const nav = document.querySelector('#nav');
-menu.addEventListener('click',()=>{const open=nav.classList.toggle('open');menu.setAttribute('aria-expanded',String(open));});
-nav.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{nav.classList.remove('open');menu.setAttribute('aria-expanded','false');}));
+function setMenu(open){nav.classList.toggle('open',open);menu.setAttribute('aria-expanded',String(open));menu.querySelector('[aria-hidden]').textContent=open?'×':'☰';}
+menu.addEventListener('click',()=>setMenu(!nav.classList.contains('open')));
+nav.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>setMenu(false)));
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&nav.classList.contains('open')){setMenu(false);menu.focus();}});
+document.addEventListener('pointerdown',e=>{if(!nav.contains(e.target)&&!menu.contains(e.target))setMenu(false);});
+const mobile=matchMedia('(max-width: 700px)');mobile.addEventListener('change',()=>setMenu(false));
+if('IntersectionObserver' in window){const bar=document.querySelector('.mobile-book');const observer=new IntersectionObserver(([entry])=>{bar.classList.toggle('away',entry.isIntersecting);bar.inert=entry.isIntersecting;},{threshold:0});observer.observe(document.querySelector('#book'));}
 document.querySelectorAll('[data-filter]').forEach(button=>button.addEventListener('click',()=>{document.querySelectorAll('[data-filter]').forEach(b=>{b.classList.toggle('active',b===button);b.setAttribute('aria-pressed',String(b===button));});document.querySelectorAll('[data-category]').forEach(card=>card.hidden=button.dataset.filter!=='all'&&card.dataset.category!==button.dataset.filter);}));
 document.querySelectorAll('[data-image]').forEach(el=>{const img=new Image();img.onload=()=>{el.style.backgroundImage=`url('${el.dataset.image}')`;el.classList.add('loaded');};img.src=el.dataset.image;});
 const heroImage=new Image();heroImage.onload=()=>{document.querySelector('.hero').classList.add('has-photo');document.querySelector('.hero').style.backgroundImage="linear-gradient(90deg,#101112e8,#10111255),url('images/hero.jpg')";};heroImage.src='images/hero.jpg';
