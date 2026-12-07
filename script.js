@@ -10,4 +10,18 @@ const heroImage=new Image();heroImage.onload=()=>{document.querySelector('.hero'
 document.querySelectorAll('.choose').forEach(a=>a.addEventListener('click',()=>document.querySelector('#service').value=a.dataset.service));
 for(const [label,url] of [['Instagram',config.instagram],['Facebook',config.facebook]]){if(url&&/^https:\/\//.test(url)){const a=document.createElement('a');a.href=url;a.textContent=label+' ↗';a.target='_blank';a.rel='noopener noreferrer';document.querySelector('#socials').append(a);}}
 document.querySelector('#year').textContent=new Date().getFullYear();
-document.querySelector('#booking-form').addEventListener('submit',event=>{event.preventDefault();const data=new FormData(event.currentTarget);const status=document.querySelector('#status');if(!config.email){status.textContent='Booking inquiries are not configured yet. Please check back once a business email is added.';return;}const subject='MDS Visuals inquiry — '+data.get('service');const body=`Name: ${data.get('name')}\nEmail: ${data.get('email')}\nService: ${data.get('service')}\nPreferred date: ${data.get('date')||'Flexible'}\n\n${data.get('message')}`;window.location.href=`mailto:${config.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;status.textContent='An email draft has been requested. Review and send it in your email app to complete your inquiry.';});
+const bookingForm=document.querySelector('#booking-form');
+bookingForm.addEventListener('submit', async event=>{
+  event.preventDefault();
+  const status=document.querySelector('#status');
+  const button=bookingForm.querySelector('button[type="submit"]');
+  const data=new FormData(bookingForm);
+  button.disabled=true; button.textContent='Sending…'; status.textContent='Sending your inquiry…';
+  try {
+    const response=await fetch(bookingForm.action,{method:'POST',body:data,headers:{Accept:'application/json'}});
+    if(!response.ok) throw new Error('Submission failed');
+    bookingForm.reset(); status.textContent='Thank you! Your inquiry was submitted. Your booking is not confirmed until we respond.';
+  } catch(error) {
+    status.textContent='We could not confirm your submission. Please check your connection and try again if necessary.';
+  } finally {button.disabled=false;button.textContent='Send booking inquiry ↗';}
+});
